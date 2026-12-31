@@ -1,6 +1,27 @@
 #if SELFTEST
 import AppKit
 
+/// A drag from Finder, as AppKit describes it to the view under the pointer.
+private final class FakeDrag: NSObject, NSDraggingInfo {
+    let draggingPasteboard = NSPasteboard.withUniqueName()
+    init(_ paths: [String]) { draggingPasteboard.writeObjects(paths.map { NSURL(fileURLWithPath: $0) }) }
+    var draggingDestinationWindow: NSWindow? { nil }
+    var draggingSourceOperationMask: NSDragOperation { .every }
+    var draggingLocation: NSPoint { .zero }
+    var draggedImageLocation: NSPoint { .zero }
+    var draggedImage: NSImage? { nil }
+    var draggingSource: Any? { nil }
+    var draggingSequenceNumber: Int { 1 }
+    var draggingFormation = NSDraggingFormation.default
+    var animatesToDestination = false
+    var numberOfValidItemsForDrop = 1
+    var springLoadingHighlight: NSSpringLoadingHighlight { .none }
+    func slideDraggedImage(to screenPoint: NSPoint) {}
+    func resetSpringLoading() {}
+    func enumerateDraggingItems(options: NSDraggingItemEnumerationOptions, for view: NSView?, classes: [AnyClass],
+                                searchOptions: [NSPasteboard.ReadingOptionKey: Any], using block: (NSDraggingItem, Int, UnsafeMutablePointer<ObjCBool>) -> Void) {}
+}
+
 /// Drives the real app with real shells and prints PASS/FAIL. Build with FEATHERSHELL_SELFTEST=1.
 @MainActor
 final class SelfTest {
@@ -171,6 +192,24 @@ final class SelfTest {
         a.send("clear; ls -G /\r"); b.send("clear; date\r")
         await pause(0.8)
         shot("real-3-split")
+
+        let dropDir = NSTemporaryDirectory() + "feathershell-drop-\(getpid())"
+        let names = ["it's a $HOME; echo `x` & (1) \"q\" !~*#\\.txt", "日本 é", "-plain"]
+        let dropped = names.map { dropDir + "/" + $0 }
+        for p in dropped { try! FileManager.default.createDirectory(atPath: p, withIntermediateDirectories: true) }
+        let files = FakeDrag(dropped), v = b.view!
+        check("terminal accepts files", v.registeredDraggedTypes.contains(.fileURL) && v.draggingEntered(files) == .copy)
+        check("dragging over draws no highlight", (v.layer?.borderWidth ?? 0) == 0)
+        b.send("clear; for f in ")
+        check("drop goes to the pane under the pointer", v.performDragOperation(files) && c.active === b && c.window.firstResponder === v)
+        await pause(0.3)
+        check("drop does not run anything", b.status != .running)
+        b.send("; do [[ -d $f ]] && echo is-dir-$((++n)); done\r")
+        check("dropped names reach the shell intact", await wait { self.screen(b).contains("is-dir-3") }, screen(b).trimmingCharacters(in: .whitespacesAndNewlines).suffix(300).debugDescription)
+        let bad = FakeDrag(["/tmp/a\nb"])
+        check("names with control characters are refused", v.draggingEntered(bad) == [] && !v.performDragOperation(bad))
+        try? FileManager.default.removeItem(atPath: dropDir)
+        c.window.makeFirstResponder(a.view)
         c.toggleSplit()
         check("closing split keeps the focused one", !c.root.isSplit && c.active === a && !c.isVisible(b))
 

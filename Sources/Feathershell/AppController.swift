@@ -200,6 +200,10 @@ final class AppController: NSObject, NSApplicationDelegate, NSWindowDelegate, NS
             if self.isVisible(s) && NSApp.isActive { NSSound.beep() } else { self.alert(s, "\(s.name) needs your attention") }
         }
         s.onExit = { [weak self] s in self?.remove(s) }
+        s.onDrop = { [weak self] s in
+            NSApp.activate(ignoringOtherApps: true)
+            self?.select(s)
+        }
         sessions.append(s)
         root.table.reloadData()
         return s

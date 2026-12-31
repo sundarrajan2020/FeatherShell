@@ -7,6 +7,43 @@ final class TermView: LocalProcessTerminalView {
 
     override func processTerminated(_ source: LocalProcess, exitCode: Int32?) { onExit?(exitCode) }
     override func bell(source: Terminal) { onBell?() }
+
+    // MARK: Dropped files: types their paths, like a paste, and never opens or reads them.
+
+    var onDrop: (() -> Void)?
+
+    /// The shell-ready paths of a drag, or nil if there are none or one can't be typed safely.
+    private func paths(_ drag: NSDraggingInfo) -> String? {
+        guard process.running,
+              let urls = drag.draggingPasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL],
+              !urls.isEmpty else { return nil }
+        let quoted = urls.compactMap { shellQuoted($0.path) }
+        return quoted.count == urls.count ? quoted.joined(separator: " ") + " " : nil
+    }
+
+    override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
+        guard sender.draggingSourceOperationMask.contains(.copy), paths(sender) != nil else { return [] }
+        return .copy
+    }
+
+    override func performDragOperation(_ sender: NSDraggingInfo) -> Bool {
+        guard let text = paths(sender) else { return false }
+        onDrop?()
+        let paste = terminal.bracketedPasteMode
+        send(txt: paste ? "\u{1b}[200~" + text + "\u{1b}[201~" : text)
+        return true
+    }
+}
+
+/// Escapes a path for the shell. Nil if it holds control characters, which a program could take as key presses.
+func shellQuoted(_ path: String) -> String? {
+    var out = ""
+    for c in path.unicodeScalars {
+        if c.properties.generalCategory == .control { return nil }
+        if c.isASCII, !c.properties.isAlphabetic, !("0"..."9").contains(c), !"/._-+,:@%".unicodeScalars.contains(c) { out += "\\" }
+        out.unicodeScalars.append(c)
+    }
+    return out
 }
 
 @MainActor
@@ -29,6 +66,8 @@ final class Session {
     var onFinish: ((Session, Bool, TimeInterval) -> Void)?
     var onBell: ((Session) -> Void)?
     var onExit: ((Session) -> Void)?
+    /// Files were dropped on the terminal.
+    var onDrop: ((Session) -> Void)?
 
     private var commandStart = Date()
     private var launched = Date()
@@ -56,6 +95,8 @@ final class Session {
         v.terminal.registerOscHandler(code: 52) { Self.clipboardWrite($0) }
         v.onBell = { [weak self] in self.map { $0.onBell?($0) } }
         v.onExit = { [weak self] code in self?.shellExited(code) }
+        v.onDrop = { [weak self] in self.map { $0.onDrop?($0) } }
+        v.registerForDraggedTypes([.fileURL])
         view = v
         applyTheme()
 

@@ -14,6 +14,7 @@ Feathershell is a small native terminal for Apple Silicon Macs. It keeps all you
 - **Fast switching** with `⌘1`–`⌘9`, `⌃Tab` for the last used session, or `⌘K` to search
 - **Background alerts** when a command of 10 seconds or more finishes, or a program rings the bell
 - **Split view** for two sessions side by side
+- **Drag and drop** files or folders onto a terminal to type their paths
 - **Picks up where you left off**: session names and folders return on the next launch
 - **Light and dark**, following macOS and your accent colour
 - **Zoom** the whole app with `⌘+` and `⌘-`
