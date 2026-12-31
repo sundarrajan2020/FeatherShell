@@ -41,8 +41,8 @@ These figures leave out your shells and the programs you run in them.
 
 Requires macOS 14 or later on Apple Silicon.
 
-1. Download the zip from the [latest release](https://github.com/sundarrajan2020/feathershell/releases/latest) and move **Feathershell** to Applications.
-2. Open it. The app is not notarized by Apple yet, so macOS will block it the first time.
+1. Download the `.dmg` from the [latest release](https://github.com/sundarrajan2020/feathershell/releases/latest), open it, and drag **Feathershell** onto **Applications**.
+2. Open Feathershell from Applications. The app is not notarized by Apple yet, so macOS will block it the first time.
 3. Go to **System Settings → Privacy & Security** and choose **Open Anyway**.
 
 ### Build it yourself

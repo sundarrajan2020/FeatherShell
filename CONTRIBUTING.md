@@ -22,7 +22,7 @@ settings folder and leaves your shell history alone. Please run it before openin
 ## Releasing
 
 1. Update `VERSION` and `CHANGELOG.md`, and commit.
-2. Tag it: `git tag v1.2.3 && git push --tags`. GitHub Actions builds the zip and creates a draft release.
+2. Tag it: `git tag v1.2.3 && git push --tags`. GitHub Actions builds the DMG and creates a draft release.
 
 To sign and notarize with an Apple Developer account, run `scripts/release.sh` on a Mac with `SIGN_ID` and
-`NOTARY_PROFILE` set, and upload that zip instead.
+`NOTARY_PROFILE` set, and upload that DMG instead.
