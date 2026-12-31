@@ -8,12 +8,17 @@ func p(_ x: CGFloat, _ y: CGFloat) -> NSPoint { NSPoint(x: x, y: y) }
 
 func draw() {
     let body = NSBezierPath(roundedRect: NSRect(x: 100, y: 100, width: 824, height: 824), xRadius: 186, yRadius: 186)
-    NSGradient(starting: c(0x0E7490), ending: c(0x7DD3FC))!.draw(in: body, angle: 60)
+    NSGradient(starting: c(0x111418), ending: c(0x353C46))!.draw(in: body, angle: 60)
     body.addClip()
+
+    // Terminal prompt.
+    let prompt = NSBezierPath(); prompt.lineWidth = 76; prompt.lineCapStyle = .round; prompt.lineJoinStyle = .round
+    prompt.move(to: p(250, 662)); prompt.line(to: p(385, 512)); prompt.line(to: p(250, 362))
+    c(0x5EEAD4).setStroke(); prompt.stroke()
 
     // Feather, drawn upright along x = 0 and then tilted. Each vane has notches where the barbs part.
     NSGraphicsContext.saveGraphicsState()
-    let tilt = NSAffineTransform(); tilt.translateX(by: 520, yBy: 530); tilt.rotate(byDegrees: -38); tilt.concat()
+    let tilt = NSAffineTransform(); tilt.translateX(by: 640, yBy: 530); tilt.rotate(byDegrees: -22); tilt.scale(by: 0.92); tilt.concat()
 
     let left = NSBezierPath()
     left.move(to: p(18, 350))
@@ -33,16 +38,12 @@ func draw() {
     right.line(to: p(42, -62)); right.line(to: p(80, -118))
     right.curve(to: p(0, -236), controlPoint1: p(62, -172), controlPoint2: p(34, -212))
     right.curve(to: p(18, 350), controlPoint1: p(-14, -40), controlPoint2: p(-10, 180))
-    c(0xCDEBFB).setFill(); right.fill()
+    c(0xC3CBD6).setFill(); right.fill()
 
     let quill = NSBezierPath(); quill.lineWidth = 20; quill.lineCapStyle = .round
     quill.move(to: p(14, -356)); quill.curve(to: p(4, 190), controlPoint1: p(-8, -220), controlPoint2: p(-14, 0))
-    c(0x155E75).setStroke(); quill.stroke()
+    c(0x4B5563).setStroke(); quill.stroke()
     NSGraphicsContext.restoreGraphicsState()
-
-    // Terminal cursor.
-    c(0xFFFFFF).setFill()
-    NSBezierPath(roundedRect: NSRect(x: 440, y: 222, width: 220, height: 50), xRadius: 25, yRadius: 25).fill()
 }
 
 for (pt, scale) in [(16, 1), (16, 2), (32, 1), (32, 2), (128, 1), (128, 2), (256, 1), (256, 2), (512, 1), (512, 2)] {

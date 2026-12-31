@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Drop files or folders onto a terminal to type their paths.
+- New app icon: a prompt and a feather on dark grey.
 
 ## 1.0.0
 

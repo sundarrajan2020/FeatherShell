@@ -1,5 +1,5 @@
 <div align="center">
-<img src="docs/icon.png" width="128" alt="Feathershell icon: a white feather on blue">
+<img src="docs/icon.png" width="128" alt="Feathershell icon: a mint prompt and a white feather on dark grey">
 <h1>Feathershell</h1>
 <p>Every terminal session, light as a feather.</p>
 </div>
