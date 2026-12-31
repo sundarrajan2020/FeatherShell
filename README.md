@@ -33,7 +33,7 @@ Measured on an M1 MacBook with 8 GB of memory:
 | Memory, one session | about 30–60 MB |
 | Memory, ten sessions | about 110–180 MB, or 300–420 MB with every scrollback full |
 | Switching sessions | under 5 ms |
-| Idle CPU | about 0–1% |
+| Idle CPU | about 0–3% |
 
 These figures leave out your shells and the programs you run in them.
 
